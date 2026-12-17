@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Certifying Inter-Sample Line Flows in Real-Time Economic Dispatch With Actuation Delay</title>
+  <meta name="description" content="A conditional pre-application bound on monitored line flows during delayed dispatch holds, with IEEE 118-bus results, favorable and unfavorable.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="favicon.svg?v=20261216" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=20261216">
+  <link rel="stylesheet" href="extra.css?v=20261216">
+  <link rel="stylesheet" href="page.css?v=20261217">
+  <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'global' } };</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="wordmark" href="#top">Inter-Sample Safe Dispatch</a>
+      <nav aria-label="Primary">
+        <a href="#videos">Video</a><a href="#glance">At a glance</a><a href="#abstract">Abstract</a><a href="#idea">Key idea</a><a href="#theory">Theory</a><a href="#results">Results</a><a href="#limits">Limits</a><a href="#citation">Citation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero page-width" aria-labelledby="paper-title">
+      <h1 id="paper-title">Certifying Inter-Sample Line Flows in Real-Time Economic Dispatch With Actuation Delay</h1>
+      <p class="authors">Anonymous Author(s)</p>
+      <p class="venue">Manuscript in preparation · 2026</p>
+    </section>
+
+    <section class="showcase page-width" id="videos" aria-label="Featured video">
+      <div class="showcase-layout">
+        <div class="featured-demo">
+          <div class="video-shell">
+            <video controls loop playsinline preload="metadata" src="videos/c1_uncertified_313.mp4?v=20261216" poster="videos/c1_uncertified_313.jpg?v=20261216" aria-label="Uncertified C1 path 313, monitored line 37: loading of the proposed controller, BL1 and BL2 over a 300 s path"></video>
+          </div>
+          <p class="table-note" style="margin-top:10px">Silent clip of the window shown in Fig. 2 of the manuscript: uncertified C1 path 313, monitored line 37. Click to play. The window is uncertified, so the certificate does not cover it.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-width section-space experiment-section" id="glance" aria-labelledby="glance-title">
+      <h2 id="glance-title">Simulations at a glance</h2>
+      <p class="section-description">Short silent loops drawn from the saved case-study results, each tied to a figure, table or section of the manuscript. They play only while visible. Common setting: IEEE 118-bus system, 300 s paths, AGC period \(T=4\) s, actuation delay up to 0.8 s.</p>
+      <div class="media-group">
+        <div class="media-group-header">
+          <h3 class="media-group-title">All loops</h3>
+          <button type="button" class="loop-toggle" id="loop-toggle" aria-pressed="true">Pause all</button>
+        </div>
+        <div class="media-grid loops-grid three">
+          <figure class="loop-card"><video class="loop" muted loop playsinline preload="none" poster="videos/c1_uncertified_313.jpg?v=20261216" data-src="videos/c1_uncertified_313.mp4?v=20261216" aria-label="Uncertified C1 path 313, monitored line 37"></video><figcaption><span class="ref">Fig. 2</span>Uncertified C1 path 313, monitored line 37, selected by peak absolute BL2 loading.</figcaption></figure>
+          <figure class="loop-card"><video class="loop" muted loop playsinline preload="none" poster="videos/peak_loading_cdf.jpg?v=20261216" data-src="videos/peak_loading_cdf.mp4?v=20261216" aria-label="Distribution of the upper bound of peak monitored loading"></video><figcaption><span class="ref">Table II</span>Upper bound of peak monitored loading per path, Set R (312 paths) and Set C1 (422 paths), certified and uncertified windows together.</figcaption></figure>
+          <figure class="loop-card"><video class="loop" muted loop playsinline preload="none" poster="videos/o1_large_jump.jpg?v=20261216" data-src="videos/o1_large_jump.mp4?v=20261216" aria-label="Large load step outside the design conditions, Set O, first C1 window"></video><figcaption><span class="ref">V.F · Table II</span>One large load step from Set O on the first C1 window, outside the design conditions.</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="abstract-section section-space" id="abstract" aria-labelledby="abstract-title">
+      <div class="reading-width">
+        <h2 id="abstract-title">Abstract</h2>
+        <p>A line can carry more than its rated power between two safe samples, even when a dispatch command satisfies the limits at both endpoints. This paper presents a test that certifies monitored lines before a command takes effect in a linear low-inertia power system. Subtracting the response to previously applied commands from noisy flow measurements isolates the contribution of unmeasured bus loads. A directional envelope bounds its change until the next command takes effect. Under explicit load variation and command history conditions, the test guarantees both flow limits throughout the delayed hold. If each transition passes the test, the moving tube supplies slack for a feasible update within a preset iteration budget. In IEEE 118-bus simulations, conventional regulation with the same fixed margins barely changed area control error across all congested (C1) paths and avoided overloads in certified C1 windows. Economic model predictive control with matching margins also avoided overloads there. The proposed controller missed the area control error criterion even with integral compensation. The combined controller lost certification on most confirmation paths, and on most certified paths load-budget violations ended the guarantee earlier. Retrospective overload bounds were conservative.</p>
+      </div>
+    </section>
+
+    <section class="page-width section-space" id="idea" aria-labelledby="idea-title">
+      <h2 id="idea-title">Key idea in plain words</h2>
+      <ol class="plain-words">
+        <li><strong>Problem.</strong> Dispatch checks line limits at sampling instants. Each command takes effect after a delay and is held until the next one takes effect. Meanwhile loads and generator responses keep moving the physical flows, so a command that is safe at both samples can overload a line in between.</li>
+        <li><strong>Idea.</strong> Bus loads are not measured; a separate total-load estimate sets the balance. Subtracting the modeled response to the applied commands from the noisy flow measurements leaves the load-driven part, and a directional envelope bounds its change until the next command takes effect. A margin \(t_{0,\ell}\), computed in advance from the setpoint-transient bound, noise, the load-variation budget (3) and the longest time to the next actual application, tightens each line row in both directions. A moving tube supplies slack so that a preset number of solver iterations meets the row tolerance, and each update checks the tube transition.</li>
+        <li><strong>Result.</strong> If all commands so far meet the exact ramps and both tightened rows, under the load-variation and noise conditions every monitored flow stays within its rating throughout the delayed hold (Theorem 1). Retrospective bounds use realized jumps and applied row residuals (Corollaries 3 and 4). In IEEE 118-bus tests, conventional regulation with the same fixed margins (BL1-M) and economic MPC with matching margins also avoided overloads in certified C1 windows. The proposed controller missed the ACE RMS criterion even with integral compensation. The combined controller lost certification on most confirmation paths, and on most certified paths load-budget violations ended the guarantee earlier.</li>
+      </ol>
+      <figure class="method-figure">
+        <img src="figs/structure.png?v=20261216" alt="Block diagram: 118-bus plant with loads and noise, measurements at kT, observation and envelopes, balance clipping, premise checks and flag, slow re-centering layer, tightened QP solved by GPAD, command applied after delay, applied history fed back" width="1048" height="1262" loading="lazy">
+        <figcaption>Fig. 1 of the manuscript. Sampled dispatch with feedback of actual application times and commands to the model copy.</figcaption>
+      </figure>
+      <details class="data symbols">
+        <summary>Symbols in the figure</summary>
+        <dl class="symbol-list">
+          <dt>\(d\)</dt><dd>unmeasured net loads at designated load buses</dd>
+          <dt>\(kT,\ T\)</dt><dd>sampling instants and AGC period</dd>
+          <dt>\(n_{k,\ell}\)</dt><dd>flow noise on line \(\ell\), \(|n_{k,\ell}|\le\bar n_f\)</dd>
+          <dt>\(y^f_{k,\ell},\ \mathcal M\)</dt><dd>measured flow on monitored line \(\ell\in\mathcal M\)</dd>
+          <dt>\(\hat D_k,\ \tilde D_k\)</dt><dd>total-load estimate and clipped balance target, (6)</dd>
+          <dt>\(\mathcal E^\pm_{k,\ell}\)</dt><dd>upper and lower envelopes of the load-driven flow, (5)</dd>
+          <dt>\(\Gamma^\pm_{k,\ell}\)</dt><dd>tightened limits in both directions, (7)</dd>
+          <dt>\(X_k\)</dt><dd>inner set: balance, unit box, ramp box, tube, (6)</dd>
+          <dt>\(c^\star,\pi^\star,y^\star\)</dt><dd>fixed certified line data of the slow layer (Corollary 2)</dd>
+          <dt>\(\bar K\)</dt><dd>preset GPAD last index, (15)</dd>
+          <dt>\(u_k,\ t_{d,k}\)</dt><dd>command and actuation delay, \(0\le t_{d,k}\le\bar t_d\)</dd>
+        </dl>
+      </details>
+    </section>
+
+    <section class="page-width section-space experiment-section" id="theory" aria-labelledby="theory-title">
+      <h2 id="theory-title">The results, one card each</h2>
+      <p class="section-description">Plain words first, then the key relation with its number in the manuscript. Conditions are stated with each result; the full statements and proofs are in the manuscript.</p>
+
+      <article class="result-card" aria-labelledby="k-prop1">
+        <p class="result-tag">Proposition 1 · Necessary condition on net load motion</p>
+        <h3 class="media-group-title" id="k-prop1">If a same-sign net load change at one bus can exceed what ramp-limited setpoints, twice the rating and the transients allow, no controller keeps that line safe at both endpoints.</h3>
+        <p class="plain">Conditions: Assumptions 1, 5 and 6; the load class admits a same-sign net change \(\mathcal N_b(\Delta)\) at bus \(b\) alone over \((t_1,t_2]\); \(|S^{\rm bal}_{\ell b}|&gt;0\); and a common transient bound \(|f_\ell-\phi_\ell|\le\bar\zeta_\ell\). If (4) holds, no controller can keep the line safe at both endpoints. Samples in \((t_1-\bar t_d,t_2]\) allow at most \(\Delta/T+2\) moves.</p>
+        <div class="eq">\[ |S^{\rm bal}_{\ell b}|\,\mathcal N_b(\Delta) &gt; 2\bar f_\ell+2\bar\zeta_\ell+w_\ell(\Delta+2T),\qquad w_\ell=\textstyle\sum_i|\mathbf a_{\ell i}|r_i \tag{4} \]</div>
+        <svg viewBox="0 0 640 230" role="img" aria-label="Schematic: under the conditions of Proposition 1, the load-induced flow change from a same-sign net change at one bus can exceed the reachable change of the commanded flow plus twice the rating and transients">
+          <line x1="50" y1="200" x2="620" y2="200" stroke="#26332e"/><line x1="50" y1="200" x2="50" y2="20" stroke="#26332e"/>
+          <text x="610" y="220" font-size="14" text-anchor="end" fill="#647169">interval length Δ</text>
+          <text x="58" y="30" font-size="14" fill="#647169">flow change [MW]</text>
+          <path d="M50 160 L620 95" stroke="#0052d9" stroke-width="2.5" stroke-dasharray="8 5" fill="none"/>
+          <text x="470" y="98" font-size="14" fill="#0052d9">2f̄ + 2ζ̄ + w(Δ+2T)</text>
+          <path d="M50 200 L620 30" stroke="#d90000" stroke-width="2.8" fill="none"/>
+          <text x="300" y="150" font-size="14" fill="#d90000" transform="rotate(-16 300 150)">|S| · same-sign load change</text>
+          <circle cx="390" cy="121" r="5" fill="#26332e"/><text x="400" y="140" font-size="13" fill="#26332e">beyond here (4) holds: not safe at both endpoints</text>
+        </svg>
+        <p class="scope">Schematic only, not simulation data. Separately, a single-jump limit yielded no representative or congested certificates, which motivated the cumulative budget (3) of Assumption 4. Manuscript Sections II.B–II.C.</p>
+      </article>
+
+      <article class="result-card" aria-labelledby="k-thm1">
+        <p class="result-tag">Theorem 1 · Physical line safety under delay</p>
+        <h3 class="media-group-title" id="k-thm1">One hold at a time: if all commands through \(u_k\) meet the premises, every monitored flow stays within its rating throughout the delayed hold.</h3>
+        <p class="plain">On each hold the flow is at most the commanded part plus the load envelope plus a fixed margin \(t_{0,\ell}\) for setpoint transients, noise, load motion and timing. The tightened rows (7) keep that sum below the rating, including at load jumps. The proof uses no bound on total-load estimation error.</p>
+        <div class="eq">\[ \pm f_\ell(t)\le \pm\mathbf a_\ell^\top u_k\pm\mathcal E^\pm_{k,\ell}+t_{0,\ell}\le \bar f_\ell,\qquad t\in[t^u_k,t^u_{k+1}),\ \ell\in\mathcal M \]</div>
+        <p class="scope">Holds under Assumptions 1 and 3–8, Hurwitz \(A\) and (2), when all commands through \(u_k\) satisfy the exact componentwise ramps and both rows of (7) within \(\tau_{\rm opt}\). It covers \([0,t^u_{N+1})\) if the premises persist through \(u_N\). With Assumption 10, Corollary 1 and Proposition 3 maintain the command premises while tube transitions pass. In the case study, among affected paths certified by the main screen, (3) first failed before loss on 799/851 nominal paths of the proposed controller; earlier excess invalidates the guarantee. On 58 nominal paths left uncertified by the registered screen, the checks do not establish Theorem 1 beyond initialization. The step-by-step proof is below.</p>
+      </article>
+
+      <article class="result-card" aria-labelledby="k-prop2">
+        <p class="result-tag">Proposition 2 and Corollaries 1–2 · One-step feasibility</p>
+        <h3 class="media-group-title" id="k-prop2">If the current command meets its balance, box, tube and row tolerance and the tube update satisfies (T1)–(T5), the next QP has a point with row slack at least \(\sigma_{\rm RF}\).</h3>
+        <p class="plain">Mix the current command with the next center extrapolated by \(\gamma\). Under (8) this point lies in the next inner set with row slack at least \(\sigma_{\rm RF}\). From Assumption 7, by induction (Corollary 1), every subsequent QP has Slater slack \(\sigma_{\rm RF}\), which Proposition 3 uses. Corollary 2 gives a fixed certified line whose tube data satisfy (8) while the next data stay in the validity region (10).</p>
+        <div class="eq">\[ \tilde u=(1-\vartheta)u_k+\vartheta\hat c_{k+1}\in X_{k+1},\qquad \hat c_{k+1}=\bar c_{k+1}+\gamma\Delta\bar c,\ \ \vartheta=\tfrac1{1+\gamma} \]</div>
+        <svg viewBox="0 0 640 220" role="img" aria-label="Schematic of the tube candidate: the new command lies on the segment between the current command and the extrapolated center">
+          <rect x="70" y="40" width="250" height="140" rx="12" fill="#edf1e8" stroke="#8b968c"/>
+          <text x="80" y="62" font-size="13" fill="#647169">tube at k</text>
+          <rect x="250" y="30" width="270" height="150" rx="12" fill="none" stroke="#315c45" stroke-width="2" stroke-dasharray="7 5"/>
+          <text x="420" y="52" font-size="13" fill="#315c45">tube at k+1</text>
+          <circle cx="140" cy="140" r="6" fill="#26332e"/><text x="122" y="165" font-size="15">u_k</text>
+          <circle cx="560" cy="90" r="6" fill="#0052d9"/><text x="548" y="78" font-size="15" fill="#0052d9">ĉ_{k+1}</text>
+          <line x1="140" y1="140" x2="560" y2="90" stroke="#26332e" stroke-dasharray="4 4"/>
+          <circle cx="320" cy="118.5" r="7" fill="#d90000"/><text x="300" y="146" font-size="15" fill="#d90000">ũ</text>
+        </svg>
+        <p class="scope">Schematic only. Full-box invariance failed without jumps in R and C1, so a smaller tube was selected after inspecting five evaluation windows each in R and C1 and one in C2. Assumption 9 still requires (T1)–(T5) at every transition; failed checks trigger a flag and re-centering. Recursive feasibility across tube transitions remains open. Manuscript Section IV.A.</p>
+      </article>
+
+      <article class="result-card" aria-labelledby="k-prop3">
+        <p class="result-tag">Lemma 5 and Proposition 3 · A priori solver work</p>
+        <h3 class="media-group-title" id="k-prop3">With Slater slack, a preset number of accelerated dual gradient iterations meets the row tolerance.</h3>
+        <p class="plain">Only the monitored rows are dualized. Lemma 5 bounds the cost difference of two points sharing a ramp box and balance by \(\Delta_{\rm bal}\) in (13). With slack \(\sigma_{\rm RF}\) the multiplier one-norm is bounded by \(\bar B=\Delta_{\rm bal}/\sigma_{\rm RF}\). GPAD from zero with step \(1/L_W\) gives, after \(\bar K+1\) calls, \(u_k\in X_k\) within row tolerance and \(F(u_k)\le F^*_k\).</p>
+        <div class="eq">\[ \bar K=\max\Big\{0,\Big\lceil\sqrt{8L_W\bar B/\tau_{\rm opt}}-2\Big\rceil\Big\},\qquad u_k=\bar z_{\bar K} \tag{15} \]</div>
+        <p class="scope">Screening used the conservative index 25,661. On a shared Ryzen 7 7800X3D with single-thread MATLAB R2026a, solves of the proposed controller peaked at 366 ms, but updates with re-centering reached 26.3 s, leaving Assumption 10 unverified. Post-test C MEX timing on 62 paths compiled only GPAD: median/peak solve times 32.6/50.9 ms with 0/4,588 fast-layer deadline misses, excluding sensing, transmission and re-centering. Manuscript Sections IV.C, V.G.</p>
+      </article>
+
+      <article class="result-card" aria-labelledby="k-cor34">
+        <p class="result-tag">Corollaries 3 and 4 · Retrospective overload bounds</p>
+        <h3 class="media-group-title" id="k-cor34">After the fact, the overload on one actual hold is at most the signed row residual of the applied command plus the realized jump-budget excess scaled by the response span.</h3>
+        <p class="plain">The jump budget of (3) is equivalent to \(V^\star(t)\le\bar V\) for all \(t\). When realized jumps exceed it or commands miss a row, (12) adds the excess \(V^{\rm ex}\) and the signed residual \(\varsigma^\pm_{k,\ell}\). The second form removes designated events, each contributing at most \(\Pi^{\rm ev}_\ell\) per increment. The bound is retrospective; it applies to recovery commands under the stated physical premises.</p>
+        <div class="eq">\[ \pm f_\ell(t)-\bar f_\ell\le\varsigma^\pm_{k,\ell}+\bar p_\ell V^{\rm ex}(t),\qquad V^{\rm ex}(t)=[V^\star(t)-\bar V]_+ \tag{12} \]</div>
+        <svg viewBox="0 0 640 200" role="img" aria-label="Schematic of the retrospective bound: the bound equals the signed row residual plus the response span times the budget excess, and an observed overload stays below it">
+          <line x1="60" y1="170" x2="610" y2="170" stroke="#26332e"/>
+          <text x="66" y="190" font-size="13" fill="#647169">rating</text>
+          <rect x="120" y="70" width="120" height="100" fill="#edf1e8" stroke="#8b968c"/><text x="180" y="62" font-size="13" text-anchor="middle" fill="#26332e">ς (row residual)</text>
+          <rect x="240" y="30" width="120" height="140" fill="none" stroke="#0052d9" stroke-width="2" stroke-dasharray="7 5"/><text x="300" y="22" font-size="13" text-anchor="middle" fill="#0052d9">+ p̄ V^ex</text>
+          <rect x="420" y="130" width="120" height="40" fill="#d90000" opacity="0.85"/><text x="480" y="122" font-size="13" text-anchor="middle" fill="#d90000">observed overload</text>
+          <line x1="560" y1="30" x2="560" y2="130" stroke="#26332e" stroke-dasharray="4 4"/><text x="566" y="85" font-size="13" fill="#26332e">gap</text>
+        </svg>
+        <p class="scope">Schematic only. Retrospective checks were registered after nominal testing. All 228 checked paths had non-event budget excess. With a proportional correction for ramp roundoff, curvature bounds left no counterexamples or undecided intervals in (12), and the bounds were conservative. The largest \(\bar p_\ell\) was 1.0425. Manuscript Sections IV.B, V.B.</p>
+      </article>
+
+      <div class="results-sub">
+        <h3>Proof of Theorem 1, step by step</h3>
+        <p class="section-description">Click a box or use the buttons. Each step says what it proves, why it is needed, the key line, and where it is in the manuscript.</p>
+        <div class="proof-steps">
+          <svg class="proof-map-svg" viewBox="0 0 420 640" role="group" aria-label="Proof map: Lemmas 1 to 4 lead to the tightened rows and then to Theorem 1">
+            <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8b968c" stroke="none"/></marker></defs>
+            <path d="M210 82 V104"/><path d="M110 166 V200 H190 V224"/><path d="M310 166 V200 H230 V224"/><path d="M210 286 V310"/><path d="M210 372 V396"/><path d="M210 458 V482"/>
+            <g class="node" data-step="0" aria-label="Step 1, Lemma 1"><rect x="80" y="20" width="260" height="62"/><text x="210" y="47">Lemma 1</text><text class="sub" x="210" y="68">flow = command + transient + load</text></g>
+            <g class="node" data-step="1" aria-label="Step 2, Lemma 2"><rect x="20" y="104" width="180" height="62"/><text x="110" y="131">Lemma 2</text><text class="sub" x="110" y="152">setpoint transient</text></g>
+            <g class="node" data-step="2" aria-label="Step 3, Lemma 3"><rect x="220" y="104" width="180" height="62"/><text x="310" y="131">Lemma 3</text><text class="sub" x="310" y="152">load increments</text></g>
+            <g class="node" data-step="3" aria-label="Step 4, Lemma 4"><rect x="80" y="224" width="260" height="62"/><text x="210" y="251">Lemma 4</text><text class="sub" x="210" y="272">envelope from measurements</text></g>
+            <g class="node" data-step="4" aria-label="Step 5, tightened rows"><rect x="80" y="310" width="260" height="62"/><text x="210" y="337">Tightened rows (7)</text><text class="sub" x="210" y="358">margin t₀ over T + t̄_d</text></g>
+            <g class="node" data-step="5" aria-label="Step 6, keeping the premises"><rect x="80" y="396" width="260" height="62"/><text x="210" y="423">Keeping the premises</text><text class="sub" x="210" y="444">Prop. 2, Cor. 1, Prop. 3</text></g>
+            <g class="node" data-step="6" aria-label="Step 7, Theorem 1"><rect x="80" y="482" width="260" height="62"/><text x="210" y="509">Theorem 1</text><text class="sub" x="210" y="530">premises hold ⇒ |f_ℓ(t)| ≤ f̄_ℓ</text></g>
+            <text x="210" y="590" font-size="13" text-anchor="middle" fill="#647169">arrows: which step uses which</text>
+          </svg>
+          <div class="step-panel" aria-live="polite">
+            <div class="proof-step" data-step="0"><h4>Step 1 · Split the flow (Lemma 1)</h4><dl>
+              <dt>Proves</dt><dd>The line flow is the setpoint response \(f^u_\ell=\mathbf a_\ell^\top u+\zeta^u_\ell\) plus the load response \(g_\ell\). The model copy of the applied commands gives \(f^u_\ell\), so subtracting it from the measurement leaves the load part plus noise.</dd>
+              <dt>Why needed</dt><dd>The controller knows its own commands but not the loads. Without the split, both are mixed in the measured flow and neither can be bounded separately.</dd>
+              <dt>Key line</dt><dd>\(f_\ell=f^u_\ell+g_\ell,\quad \hat g_{k,\ell}=y^f_{k,\ell}-f^u_\ell(kT)=g_\ell(kT)+n_{k,\ell}\)</dd>
+              <dt>Where</dt><dd>Lemma 1, Appendix A, (16)–(17). Assumptions 1, 4, 5, 7 and 8.</dd></dl></div>
+            <div class="proof-step" data-step="1" hidden><h4>Step 2 · Bound the setpoint transient (Lemma 2)</h4><dl>
+              <dt>Proves</dt><dd>Generators still responding to earlier command changes move the flow by at most \(\tau^u_{{\rm jit},\ell}\).</dd>
+              <dt>Why needed</dt><dd>The flow does not jump to \(\mathbf a_\ell^\top u_k\) at application. Ramps and delays vary, so the residual response must be bounded over all possible command ages.</dd>
+              <dt>Key line</dt><dd>\(|\zeta^u_\ell|\le\tau^u_{{\rm jit},\ell}\), (18)</dd>
+              <dt>Where</dt><dd>Lemma 2, (18), Appendix A. Hurwitz \(A\), Assumptions 5 and 6.</dd></dl></div>
+            <div class="proof-step" data-step="2" hidden><h4>Step 3 · Bound how fast the load part moves (Lemma 3)</h4><dl>
+              <dt>Proves</dt><dd>Between two times the load-driven flow, and its quasi-static value, changes by at most a burst term plus a rate times the gap. The burst is counted once, and older jumps are weighted by their decaying response.</dd>
+              <dt>Why needed</dt><dd>The envelope is measured only at samples, so it must be extended over the hold. The cumulative budget (3) bounds this motion.</dd>
+              <dt>Key line</dt><dd>\(|g_\ell(t_2)-g_\ell(t_1)|\le\beta_\ell+\rho'_\ell(t_2-t_1)\)</dd>
+              <dt>Where</dt><dd>Lemma 3, (19), Appendix A. Assumption 4 and the budget (3).</dd></dl></div>
+            <div class="proof-step" data-step="3" hidden><h4>Step 4 · Build the envelope from measurements (Lemma 4)</h4><dl>
+              <dt>Proves</dt><dd>The recursion (5) gives upper and lower envelopes that, with noise and the Step 3 allowance, bound the load-driven flow after each sample.</dd>
+              <dt>Why needed</dt><dd>Loads are not measured; only noisy line samples are available. The envelope turns them into a bound valid until the next command.</dd>
+              <dt>Key line</dt><dd>\(g_\ell(t)\le\mathcal E^+_{k,\ell}+\bar n_f+\beta_\ell+\rho'_\ell(t-kT)\) and the symmetric lower bound</dd>
+              <dt>Where</dt><dd>Lemma 4, (5), proof in Appendix A. Assumption 8.</dd></dl></div>
+            <div class="proof-step" data-step="4" hidden><h4>Step 5 · Tighten each row and direction (7)</h4><dl>
+              <dt>Proves</dt><dd>Collecting Steps 2–4 over the longest time a command can act, \(T+\bar t_d\), gives one margin \(t_{0,\ell}\) per line; the QP rows subtract it and the solver tolerance.</dd>
+              <dt>Why needed</dt><dd>The QP sees only \(u\). The margin must cover everything else that happens until the next command takes effect.</dd>
+              <dt>Key line</dt><dd>\(\pm\mathbf a_\ell^\top u\le\bar f_\ell-t_{0,\ell}-\tau_{\rm opt}\mp\mathcal E^\pm_{k,\ell},\quad t_{0,\ell}=\tau^u_{{\rm jit},\ell}+\bar n_f+\beta_\ell+\rho'_\ell(T+\bar t_d)\)</dd>
+              <dt>Where</dt><dd>(7), Section III.B.</dd></dl></div>
+            <div class="proof-step" data-step="5" hidden><h4>Step 6 · Keep the premises (Proposition 2, Corollary 1, Proposition 3)</h4><dl>
+              <dt>Proves</dt><dd>While the tube checks pass, every QP has Slater slack, and the preset GPAD iterate meets the rows within \(\tau_{\rm opt}\).</dd>
+              <dt>Why needed</dt><dd>Theorem 1 assumes the applied commands meet the exact ramps and both rows. These results provide that, but only while tube transitions pass and the complete update fits within the delay bound (Assumption 10).</dd>
+              <dt>Key line</dt><dd>(8) at each transition \(\Rightarrow\) slack \(\sigma_{\rm RF}\) \(\Rightarrow\) residual \(\le\tau_{\rm opt}\) at \(\bar K\) of (15)</dd>
+              <dt>Where</dt><dd>Proposition 2, Corollaries 1–2, Proposition 3. Assumptions 9 and 10. Not verified in the tests: the Assumption 10 timing. After loss, re-entry restarts tube induction only; Theorem 1 still requires the command history.</dd></dl></div>
+            <div class="proof-step" data-step="6" hidden><h4>Step 7 · Conclude on the hold (Theorem 1)</h4><dl>
+              <dt>Proves</dt><dd>On the hold \([t^u_k,t^u_{k+1})\), the time since sampling is at most \(T+\bar t_d\), so Steps 1–5 bound the flow by the row limit plus the margin, that is, by the rating, including at load jumps.</dd>
+              <dt>Why needed</dt><dd>This is the claim: safety between samples, not only at them.</dd>
+              <dt>Key line</dt><dd>\(|f_\ell(t)|\le\bar f_\ell,\ \ \ell\in\mathcal M,\ t\in[t^u_k,t^u_{k+1})\); \([0,t^u_{N+1})\) if the premises persist through \(u_N\)</dd>
+              <dt>Where</dt><dd>Theorem 1 and proof, Section IV.B. Monitored lines, linear plant. If (3) fails earlier, the guarantee ends there. Corollaries 3–4 substitute signed residuals and realized budget excess into the same proof.</dd></dl></div>
+            <div class="step-nav">
+              <button type="button" class="step-prev">Previous</button>
+              <span class="step-count" data-of="/"></span>
+              <button type="button" class="step-next">Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-width section-space experiment-section" id="results" aria-labelledby="results-title">
+      <h2 id="results-title">IEEE 118-bus results</h2>
+      <p class="section-description">Network: 118 buses, 54 units, 91 load buses, 186 lines at 140–500 MW, 15 monitored across 703 screening windows, inertia 4 s scaled by 0.50. P denotes the proposed controller. Comparators: BL1 = 5-min RTED with 4-s proportional-integral AGC; BL1-M reduces monitored RTED ratings by \(t_{0,\ell}\). BL2 = centralized EMPC with \(h=0.1\) s, \(N_p=20\), no delay, exact state and constant current load; BL2-M adds \(t_{0,\ell}\) to its prediction margins; BL2-T-M is BL2-M with 4-s updates, a 40-s horizon and common delays. Windows: representative R 312 (312 paths), congested outages C1 211 (422 paths), base corners C2 180 (180 paths), hard-screened C3 8 (16 paths); 930 nominal paths. Nominal seeds, metrics and criteria were prespecified. Proposed+I was frozen before the first confirmation set R′/C1′ and the combined controller before the second R″/C1″, each with 312 R and 422 C1 paths.</p>
+
+      <div class="results-sub">
+        <h3>Certification and monitored-line performance</h3>
+        <p class="section-description">P, BL1, BL2 and the matched variants had no monitored grid violations in R or C2. In certified C1 windows, P, BL1-M, BL2-M and BL2-T-M had no overloads at any threshold. At a single burst level C1 certification ranged from 75.4 % to 91.5 %; R reached 100 % except at sixfold ramp capacity, with 95.8 %.</p>
+        <div class="media-grid loops-grid">
+          <figure class="loop-card"><video class="loop" muted loop playsinline preload="none" poster="videos/c1_uncertified_313.jpg?v=20261216" data-src="videos/c1_uncertified_313.mp4?v=20261216" aria-label="Uncertified C1 path 313"></video><figcaption>Fig. 2: monitored line 37, selected by peak absolute BL2 loading on uncertified C1 path 313. In 17/3,000 BL2 intervals all monitored lines were safe at both ends but an interior grid value exceeded rating.</figcaption></figure>
+          <figure class="loop-card"><video class="loop" muted loop playsinline preload="none" poster="videos/peak_loading_cdf.jpg?v=20261216" data-src="videos/peak_loading_cdf.mp4?v=20261216" aria-label="Distribution of the upper bound of peak monitored loading"></video><figcaption>Upper bound of peak monitored loading per path, Set R and Set C1. The C1 peaks by window class are in the table below.</figcaption></figure>
+        </div>
+        <div class="choice-table">
+          <table class="metrics-table">
+            <thead><tr><th>Window screen (Table II)</th><th>R</th><th>C1</th><th>C2</th><th>C3</th></tr></thead>
+            <tbody>
+              <tr><td>Certified, main/registered</td><td>312/312</td><td>181/188</td><td>180/180</td><td>2/2</td></tr>
+              <tr><td>Main failures, original/tightening/other</td><td>0/0/0</td><td>0/16/14</td><td>0/0/0</td><td>2/4/0</td></tr>
+              <tr><td>Minimum slack, main/registered, MW</td><td>18.6/22.4</td><td>0.144/0.356</td><td>6.33/10.4</td><td>28.1/31.6</td></tr>
+              <tr><td>BL2 peak, %</td><td>89.7</td><td>106</td><td>91.3</td><td>104.6</td></tr>
+              <tr><td>P loss, main paths</td><td>112/312</td><td>163/362</td><td>85/180</td><td>1/4</td></tr>
+            </tbody>
+          </table>
+          <p class="table-note">Only C1 changed screen, losing seven certificates. Replacing grid estimates by continuous bounds preserved the registered classification but reduced minimum C1 slack from 0.46 to 0.356 MW; three neighboring settings lost one or two certificates. All 21 topologies had Hurwitz dynamics and passed the equilibrium identification test with line measurements; phasors alone failed.</p>
+          <table class="metrics-table">
+            <thead><tr><th>C1 windows above 100/100.5/102 % (Table II)</th><th>All 211</th><th>Certified</th><th>Uncertified</th><th>Line·s, 422 paths</th></tr></thead>
+            <tbody>
+              <tr><td>P</td><td>16/13/6</td><td>0/0/0</td><td>16/13/6</td><td>691</td></tr>
+              <tr><td>BL1</td><td>25/21/17</td><td>9/5/4</td><td>16/16/13</td><td>6,457</td></tr>
+              <tr><td>BL1-M</td><td>16/16/16</td><td>0/0/0</td><td>16/16/16</td><td>11,022</td></tr>
+              <tr><td>BL2</td><td>45/21/14</td><td>29/5/1</td><td>16/16/13</td><td>1,091</td></tr>
+              <tr><td>BL2-M</td><td>16/12/5</td><td>0/0/0</td><td>16/12/5</td><td>315</td></tr>
+              <tr><td>BL2-T-M</td><td>16/13/5</td><td>0/0/0</td><td>16/13/5</td><td>383</td></tr>
+              <tr><td>Abl-ALL</td><td>18/17/14</td><td>2/1/1</td><td>16/16/13</td><td>7,056</td></tr>
+            </tbody>
+          </table>
+          <table class="metrics-table">
+            <thead><tr><th>C1 peak loading, % (Table II)</th><th>P</th><th>BL1</th><th>BL2</th><th>BL1-M</th></tr></thead>
+            <tbody>
+              <tr><td>Upper bound, certified/uncertified</td><td>89.6/104</td><td>106/104</td><td>106/104</td><td>90.0/125</td></tr>
+              <tr><td>Grid maximum</td><td>103.7</td><td>105.9</td><td>106</td><td>125.0</td></tr>
+            </tbody>
+          </table>
+          <p class="table-note">Grid exceedance marks a window on any affected path; an upper bound alone indicates a possible violation. BL2 met both C1 relevance thresholds. The number of C1 windows with overloads between safe BL2 samples lies between 1 and 45; the exact count and per-violation solver modes remain unknown. C1 soft solves occurred on 95/422 BL2 paths (including 71/71 violating paths) and 422/422 BL2-M paths. On uncertified C1 and C3 paths, P exceeded ratings on 30/60 and 8/12 by grid and 32/60 and 8/12 by upper bound.</p>
+          <table class="metrics-table">
+            <thead><tr><th>P loss audit (Table II)</th><th>Lost paths</th><th>Pre-loss cycles</th><th>Confirmed</th><th>Possible</th></tr></thead>
+            <tbody>
+              <tr><td>Main</td><td>361/858</td><td>48,285/63,492</td><td>0</td><td>0</td></tr>
+              <tr><td>Registered</td><td>375/872</td><td>48,285/64,528</td><td>0</td><td>0</td></tr>
+            </tbody>
+          </table>
+          <p class="table-note">Loss audits exclude the first failed hold. Using the actual loss time \(t^u_{k_{\rm loss}}\) instead of \(k_{\rm loss}T\) changed pre-loss classifications on 0/375 nominal loss paths. Certified nominal P paths had no confirmed or possible violations before or after loss.</p>
+        </div>
+      </div>
+
+      <div class="results-sub">
+        <h3>Confirmation sets</h3>
+        <p class="section-description">P and Proposed+I met the pre-loss criterion in R′/C1′. In R″/C1″ the combined controller met it at all delays but lost certification on most paths. After loss, C1″ had 26/422 confirmed and 6/422 possible violations at each delay. Registered certified paths: 376 in C1′ and 372 in C1″; the main screen gave 362 in C1″.</p>
+        <div class="choice-table">
+          <table class="metrics-table">
+            <thead><tr><th>Confirmation set (Table III)</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>R′/C1′</td><td>Pre-application/post-check/uncertified shares P 0.678/0.250/0.0572, Proposed+I 0.634/0.294/0.0574. Remainder initial hold. Losses 345/734 and 401/734.</td></tr>
+              <tr><td>R″/C1″ combined, \(n_d=1,2,7\) cycles</td><td>Losses 662/659/636 of 734 paths (90.2/89.8/86.6 %). Pre-loss cycles 22,266/22,676/25,256 of 54,316. Re-entry on 404/393/383 paths.</td></tr>
+            </tbody>
+          </table>
+          <p class="table-note">Table III gives post-test hold shares and delay effects. Adoption delay \(n_d\) counts cycles. Among affected paths certified by the main screen, (3) first failed before loss on 605/666 paths for P and 592/666 for Proposed+I in R′/C1′, and on 502/667, 514/667 and 541/667 for the combined controller in R″/C1″ at \(n_d=1,2,7\).</p>
+        </div>
+      </div>
+
+      <div class="results-sub">
+        <h3>Validity region and recovery</h3>
+        <p class="section-description">After nominal tests, loss counted failed entry, missing tubes, flags, empty \(X_k\) and failed ramp or row checks, excluding the first failed hold from coverage. Re-entry restarts tube induction only; Theorem 1 still requires the command history.</p>
+        <div class="choice-table">
+          <table class="metrics-table">
+            <thead><tr><th>Measure (V.C)</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>Unflagged empty cycles</td><td>All 36 on six paths followed earlier losses.</td></tr>
+              <tr><td>Re-centering</td><td>Succeeded in 862/3,439 attempts.</td></tr>
+              <tr><td>Applied row residual of P</td><td>Peak 45.3 MW.</td></tr>
+              <tr><td>Step-based re-centering, flagged paths</td><td>420 → 758 of 914</td></tr>
+              <tr><td>Reservation \(\eta_{\rm r}=0.15\), pre-loss coverage</td><td>47.5 % → 2.91 %, so the selection rule gave \(\eta_{\rm r}=0\) for the combined controller</td></tr>
+              <tr><td>Target-line arrival outside inclusion</td><td>At least 22 cycles required versus 15 allowed by dwell.</td></tr>
+            </tbody>
+          </table>
+          <p class="table-note">Depending on slack and feasibility, recovery drops the tube, uses exact or soft constraints, removes line rows after failure or holds input. The reservation sets aside \(s_i^{\rm r}=\eta_{\rm r}(r_iT-\delta_D\pi_i^\star)\) per ramp step for re-centering; no reserved move met the sufficient conditions.</p>
+        </div>
+      </div>
+
+      <div class="results-sub">
+        <h3>Margin cost</h3>
+        <p class="section-description">Margin costs relative to Abl-IS met the criterion at 0.0134 % in R and 0.00374 % in R′. A post-test displacement comparison showed impractical growth at 4 s in [32, Eq. (20)]. Without that factor, one trajectory in one modal basis gave a coordinate-box lower bound [20] of 1.08–5.59 times the proposed bound. TIRA [20] was not run. Bracketed numbers refer to the manuscript's references.</p>
+      </div>
+
+      <div class="results-sub">
+        <h3>Frequency and control effort</h3>
+        <p class="section-description">Both post-test comparisons included overloaded paths. P missed the ACE RMS criterion by both the ratio of means and the median paired ratio. BL1-M avoided certified-window violations, and its mean ACE RMS rose 0.1 % across all C1 paths. Only its 32 paths with infeasible RTED overloaded, reaching 125 % under copper-plate dispatch in 16 uncertified windows. These data do not isolate the effect of pre-application certification. Mean ACE RMS with Proposed+I exceeded BL1 by 20.8 % in R′ and 22.6 % in C1′. The combined controller exceeded BL1 by 19.9 % in R″ and 22.2 % in C1″ at all delays. Peak COI deviation met the criterion.</p>
+        <div class="choice-table">
+          <table class="metrics-table">
+            <thead><tr><th>Change from BL1, % (Table II)</th><th>R</th><th>C1</th><th>C2</th></tr></thead>
+            <tbody>
+              <tr><td>P peak COI, means/paired median</td><td>+1.40/+1.04</td><td>+1.00/+0.510</td><td>+1.20/+0.332</td></tr>
+              <tr><td>P fuel/ACE</td><td>+0.033/+24.1</td><td>+0.157/+24.5</td><td>+0.108/+24.9</td></tr>
+              <tr><td>BL1-M fuel/ACE</td><td>+0.040/+0.1</td><td>+0.078/+0.1</td><td>+0.055/+0.0</td></tr>
+              <tr><td>BL2-M fuel/ACE</td><td>−0.079/+19.8</td><td>−0.026/+20.2</td><td>−0.053/+21.1</td></tr>
+              <tr><td>BL2-T-M fuel/ACE</td><td>−0.070/+24.3</td><td>−0.012/+24.5</td><td>−0.044/+24.9</td></tr>
+              <tr><td>P paired median ACE</td><td>19.2</td><td>21.1</td><td>—</td></tr>
+            </tbody>
+          </table>
+          <p class="table-note">Regulation uses full paths and changes from BL1. Fuel denotes paired median mechanical cost change; ACE denotes change in mean RMS. Refitting BL1 on full simulations retained both gains (\(K_P=0.09\), \(K_I=0.17\) s\(^{-1}\)) and yielded median paired ratios of one for both R′/C1′ metrics. \(K_I^{\rm P}=0.25\) s\(^{-1}\) was selected from \(0,0.01,\ldots,0.30\) s\(^{-1}\) by minimizing mean RMS ACE over 20 full training paths.</p>
+        </div>
+      </div>
+
+      <div class="results-sub">
+        <h3>Boundary tests and equal-margin comparison</h3>
+        <p class="section-description">Post-test comparisons with rules fixed before each run covered margin removal, matched EMPC and selected-direction worst-case admissible load paths (Set W). Abl-ALL (\(t_{0,\ell}=0\), tube and envelope checks retained) overloaded 2/673 certified windows, 2/680 as registered. Using exact states and current loads, both matched EMPC variants avoided certified C1 overloads and had shorter C1 violation times and lower fuel costs than P. Reinstated BL2-T-M also changed the horizon. Predicted and soft constraints cannot certify applied holds.</p>
+        <div class="choice-table">
+          <table class="metrics-table">
+            <thead><tr><th>Test (V.F)</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>Set W (increments maximized under (3) at limiting noise and delay)</td><td>P lost certification on 272/280 paths and had no confirmed pre-loss violations. Possible violations and undecided intervals each affected 18/24 R, 15/188 registered C1 and 30/45 C2 paths. Both registered C1 grid violations over full P paths (2/188) followed loss.</td></tr>
+              <tr><td>Ablations over 188 registered C1 pairs</td><td>Pre-loss violations changed when Abl-OBS removed the entire \(\bar n_f+\beta_\ell\) term. Removing delayed-command and continuous-motion terms did not.</td></tr>
+              <tr><td>BL1-M shadow test, 868 unchanged paths certified by the registered screen</td><td>52,410/64,232 decisions passed (7), leaving 18.4 % failures. The fallback tube QP was feasible for one cycle in only 25/11,822 failures (0.2 %).</td></tr>
+            </tbody>
+          </table>
+          <p class="table-note">BL1-M was added later, with its interpretation fixed before testing 914 development paths. After reviewing BL1-M aggregates, the shadow test was registered before counting passes. No fallback was applied, so closed-loop acceptance may differ and recursive feasibility remains unverified.</p>
+        </div>
+      </div>
+
+      <div class="results-sub">
+        <h3>Outside the design conditions</h3>
+        <p class="section-description">The guarantee does not cover these cases. Theorem 1 covers the linear plant, and tests spanned one dispatch interval.</p>
+        <div class="media-grid loops-grid">
+          <figure class="loop-card"><video class="loop" muted loop playsinline preload="none" poster="videos/o1_large_jump.jpg?v=20261216" data-src="videos/o1_large_jump.mp4?v=20261216" aria-label="Large load step, Set O, first C1 window"></video><figcaption>One large load step from Set O on the first C1 window. Set O alternated large steps and loss proxies over 70 paths from the first 35 windows each in C1 and C2.</figcaption></figure>
+        </div>
+        <div class="choice-table">
+          <table class="metrics-table">
+            <thead><tr><th>Grid violations, P/BL1/BL2 (Table II)</th><th>Loss proxy</th><th>Large steps</th><th>Saturation</th><th>Nominal</th></tr></thead>
+            <tbody>
+              <tr><td>Paths per test</td><td>8/7/9 of 35</td><td>19/20/21 of 35</td><td>0/3/22 of 500</td><td>0/3/22 of 500</td></tr>
+            </tbody>
+          </table>
+          <table class="metrics-table">
+            <thead><tr><th>Test (V.F)</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>C1 fluctuation steps</td><td>Both measures gave 0/35 certified and 15/15 uncertified paths. Clipped ten-second variations were converted into steps; steeper variations were untested.</td></tr>
+              <tr><td>C1 parameter mismatch</td><td>Ten uncertified paths, no certified paths. Even nominally, P exceeded ratings on 8/10 by grid and 10/10 by upper bound; both baselines on 10/10 by grid.</td></tr>
+              <tr><td>Unmonitored lines</td><td>Overloaded on 2/4 certified C3 paths.</td></tr>
+              <tr><td>Mechanical power in R</td><td>P exceeded \(P^M\) limits 93.6 % of the time (median/maximum excess 0.128/1.98 MW).</td></tr>
+              <tr><td>Rotor-input saturation (post-test, fixed after a pilot)</td><td>Preserved violation counts but worsened frequency metrics. Under saturation, P's C1 ACE RMS reached 1.31 times BL1's.</td></tr>
+              <tr><td>Loss proxy</td><td>The corrected 420 MW loss proxy summed duplicate bus inputs and retained unit dynamics.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="results-sub">
+        <h3>Load-budget excess, premise audit and retrospective checks</h3>
+        <p class="section-description">Despite the higher generator rate, post-test audits retained the design rate and Table II classifications. Pre-loss counts track controller checks, but earlier excess invalidates Theorem 1's guarantee.</p>
+        <div class="choice-table">
+          <table class="metrics-table">
+            <thead><tr><th>Non-event excess (Table II)</th><th>Nominal</th><th>Registered certified</th><th>R′/C1′</th><th>R″/C1″</th></tr></thead>
+            <tbody>
+              <tr><td>Affected paths</td><td>923/930</td><td>865/872</td><td>727/734</td><td>726/734</td></tr>
+            </tbody>
+          </table>
+          <table class="metrics-table">
+            <thead><tr><th>Measure (V.B)</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>Design/generator rates</td><td>0.0559157/0.0559197 MW/s (Table I).</td></tr>
+              <tr><td>(3) first failed before loss, affected paths certified by the main screen</td><td>Nominal P 799/851; R′/C1′ P 605/666, Proposed+I 592/666; R″/C1″ combined 502/667, 514/667, 541/667 for \(n_d=1,2,7\).</td></tr>
+              <tr><td>Observed excess</td><td>\(V^{\rm ex}\le0.00120\) MW and \(\max_\ell\bar p_\ell V^{\rm ex}\le0.00122\) MW. The largest \(\bar p_\ell\) was 1.0425, giving a theoretical ceiling of 0.001253 MW using unrounded rates. Absorption by available slack was untested.</td></tr>
+              <tr><td>58 nominal paths uncertified by the registered screen</td><td>270 holds passed the current residual and budget-history checks. Adding prior rows, initial tube and ramp history left only 4/4,350 holds, all initial. Omitting the initial tube gave 19/4,350. Load support, noise and delay were not audited individually. These checks do not establish Theorem 1 beyond initialization on those paths.</td></tr>
+              <tr><td>Retrospective checks of (12), registered after nominal testing</td><td>All 228 paths (the 58 uncertified, 35 large steps, 35 loss proxies, 100 jump fluctuations) had non-event budget excess. No counterexamples or undecided intervals. Independent maxima met the prespecified \(10^{-3}\) MW tolerance on only 3/8 paths before post hoc grid alignment and agreed within \(2.1\times10^{-9}\) MW on all eight afterward.</td></tr>
+              <tr><td>Same-start test, before registration</td><td>Given computed \(g_\ell\) and assumed roundoff, same-start lower bounds were positive at 27/10,800 instants on 3/36 paths drawn from those 58, none with the box alone.</td></tr>
+            </tbody>
+          </table>
+          <p class="table-note">A positive minimum worst-line excess among ramp-reachable commands precludes simultaneous safety. A definitive witness requires a bound above \(10^{-6}\) MW after deducting unmeasured response and row errors. Nondetection does not imply avoidability.</p>
+        </div>
+      </div>
+
+      <div class="results-sub">
+        <h3>Iteration count and timing</h3>
+        <div class="choice-table">
+          <table class="metrics-table">
+            <thead><tr><th>Measure (V.G)</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>Screening index</td><td>Conservative index 25,661.</td></tr>
+              <tr><td>Single-thread MATLAB R2026a, shared Ryzen 7 7800X3D</td><td>P solves peaked at 366 ms; updates with re-centering reached 26.3 s, leaving Assumption 10 unverified.</td></tr>
+              <tr><td>Nominal simulations</td><td>Excluded re-centering time, which was over 4 s on 15/930 paths. Table III separately tests delayed adoption.</td></tr>
+              <tr><td>Post-test C MEX, 62 paths</td><td>Only GPAD compiled; sensing, transmission and re-centering excluded. Median/peak solve times 32.6/50.9 ms, 0/4,588 fast-layer deadline misses.</td></tr>
+              <tr><td>Implementation comparison</td><td>Despite single-call agreement, one C1 trajectory diverged by 8.92 MW, with 5 vs. 0 flags. Both stayed within monitored limits.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-width section-space experiment-section" id="limits" aria-labelledby="limits-title">
+      <h2 id="limits-title">What the results do not show</h2>
+      <ul class="limits">
+        <li><strong>ACE criterion.</strong> P missed the prespecified ACE RMS criterion (at most +10 % vs. BL1): +24.1/+24.5/+24.9 % in R/C1/C2 by the ratio of means. Proposed+I (+20.8/+22.6 %) and the combined controller (+19.9/+22.2 %) also missed it. The tests do not isolate the cause.</li>
+        <li><strong>Simpler comparators.</strong> BL1-M and economic MPC with matching margins also avoided overloads in certified C1 windows. BL1-M's mean ACE RMS rose 0.1 % across all C1 paths. Both matched EMPC variants had shorter C1 violation times (315 and 383 vs. 691 line·s) and lower fuel costs than P. These data do not isolate the effect of pre-application certification.</li>
+        <li><strong>Certification loss.</strong> Nominal P lost certification on 361/858 main paths; in R′/C1′, 345/734 and 401/734; the combined controller on 662/659/636 of 734 paths in R″/C1″. After loss, C1″ had 26/422 confirmed and 6/422 possible violations at each delay.</li>
+        <li><strong>Earlier end of the guarantee.</strong> Non-event budget excess affected 923/930 nominal, 727/734 and 726/734 confirmation paths. On most certified paths, (3) first failed before loss (799/851 nominal; 502/667, 514/667 and 541/667 for the combined controller), which ends the guarantee earlier than the controller's checks indicate.</li>
+        <li><strong>Uncertified paths.</strong> On 58 nominal paths uncertified by the registered screen, only 4/4,350 holds, all initial, passed all checks, so Theorem 1 is not established beyond initialization there.</li>
+        <li><strong>Open questions.</strong> Recursive feasibility across tube transitions, Assumption 10's deadline and output saturation remain open. In the BL1-M shadow test no fallback was applied, so recursive feasibility remains unverified.</li>
+        <li><strong>Re-centering.</strong> Step-based re-centering raised flagged paths from 420 to 758 of 914. No reserved move met the sufficient conditions, and target-line arrival outside inclusion required at least 22 cycles versus 15 allowed by dwell.</li>
+        <li><strong>Unmonitored lines.</strong> Unmonitored lines overloaded on 2/4 certified C3 paths. The guarantee covers monitored lines only.</li>
+        <li><strong>Outside the certificate.</strong> P exceeded ratings on uncertified C1 and C3 paths and in the large-step (19/35), loss-proxy (8/35, vs. 7/35 for BL1), parameter-mismatch and fluctuation-step tests. In Set W, possible violations and undecided intervals remained.</li>
+        <li><strong>Retrospective bounds.</strong> The bounds were conservative, and all 228 checked paths had non-event budget excess. Independent maxima met the prespecified tolerance on only 3/8 paths before post hoc grid alignment. Same-start results rely on assumed roundoff.</li>
+        <li><strong>Cost.</strong> P's paired median mechanical cost exceeded BL1's in R, C1 and C2 (+0.033/+0.157/+0.108 %).</li>
+        <li><strong>Saturation.</strong> Violation counts were preserved, but frequency metrics worsened. Theorem 1 covers the linear plant.</li>
+        <li><strong>Timing.</strong> MATLAB updates with re-centering reached 26.3 s, and nominal simulations excluded re-centering time (over 4 s on 15/930 paths). C MEX timed only GPAD, and one C1 trajectory diverged between implementations.</li>
+        <li><strong>Post-test analyses.</strong> Proposed+I, re-centering, late adoption and the combined controller followed nominal tests; the loss definition, the post-test screen using simulated slopes, margin removal, matched EMPC, Set W, BL1-M and its shadow test, retrospective checks, the saturation comparison, the displacement comparison, hold shares and C MEX timing were added after nominal testing.</li>
+      </ul>
+    </section>
+
+    <section class="page-width section-space" id="citation" aria-labelledby="citation-title">
+      <h2 id="citation-title">Citation</h2>
+      <pre><code>@unpublished{intersample_safe_dispatch,
+  title   = {Certifying Inter-Sample Line Flows in Real-Time Economic Dispatch With Actuation Delay},
+  author  = {Anonymous},
+  note    = {Manuscript in preparation},
+  year    = {2026}
+}</code></pre>
+    </section>
+  </main>
+
+  <footer class="page-width">
+    <p>Videos are drawn from the saved simulation results of the manuscript.</p>
+  </footer>
+
+  <script src="site.js?v=20261216"></script>
+  <script src="site_extra.js?v=20261216"></script>
+  <script src="proof_steps.js?v=20261216"></script>
+</body>
+</html>
